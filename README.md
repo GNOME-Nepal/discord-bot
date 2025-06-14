@@ -29,13 +29,13 @@ This Discord bot is built using:
    npm install
    ```
 
-2. Create a `config.json` file with your Discord credentials. You can simply rename the provided `.config.json` template file:
+2. Create a `.env` file with your Discord credentials. You can rename the provided `.env.example` file:
 
    ```bash
-   cp .config.json config.json
+   cp .env.example .env
    ```
 
-   Then edit the `config.json` file with your actual credentials.
+   Then edit the `.env` file with your actual credentials.
 
 3. Validate configuration and start the bot:
    ```bash
@@ -59,8 +59,8 @@ The bot supports two types of commands:
 ## Project Structure
 
 - `index.js`: Main bot script
-- `.config.json`: Template configuration file
-- `config.json`: Your actual configuration file (gitignored)
+- `.env.example`: Template for environment variables.
+- `.env`: Your actual environment variables (gitignored)
 - `commands.js`: Command definitions
 - `Src/`: Command implementations
   - `Src/Slash-Commands/`: Slash commands

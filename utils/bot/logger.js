@@ -7,14 +7,7 @@ const { WebhookClient, EmbedBuilder } = require('discord.js');
 const fs = require('fs');
 const path = require('path');
 
-let config = {};
-try {
-  const configPath = path.join(__dirname, '../../config.json');
-  const configData = fs.readFileSync(configPath, 'utf8');
-  config = JSON.parse(configData);
-} catch (err) {
-  console.error('Failed to load config for logger:', err);
-}
+const webhookUrl = process.env.Bot_DevLog_Webhook_URL;
 
 const originalConsole = {
   log: console.log,
@@ -26,8 +19,8 @@ const originalConsole = {
 
 let webhook = null;
 try {
-  if (config.Bot_DevLog_Webhook_URL) {
-    webhook = new WebhookClient({ url: config.Bot_DevLog_Webhook_URL });
+  if (webhookUrl) {
+    webhook = new WebhookClient({ url: webhookUrl });
   }
 } catch (err) {
   originalConsole.error('Failed to initialize Discord webhook:', err);

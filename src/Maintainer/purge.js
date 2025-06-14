@@ -8,7 +8,7 @@ const {
 const {
   EMBED_COLORS,
   MESSAGE_COLLECTOR_TIMEOUT,
-} = require('../../Utils/cmds/constants.js');
+} = require('../../utils/cmds/constants.js');
 
 module.exports = {
   name: 'purge',

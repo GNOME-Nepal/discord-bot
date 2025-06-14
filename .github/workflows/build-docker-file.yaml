@@ -31,9 +31,19 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Create config.json and Event/event.json from secrets
+      - name: Create .env and Event/event.json from secrets
         run: |
-          echo "${{ secrets.CONFIG_JSON }}" | base64 -d > config.json
+          echo "CLIENT_ID=${{ secrets.CLIENT_ID }}" >> .env
+          echo "TOKEN=${{ secrets.TOKEN }}" >> .env
+          echo "GUILD_ID=${{ secrets.GUILD_ID }}" >> .env
+          echo "GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}" >> .env
+          echo "REPORT_WEBHOOK_URL=${{ secrets.REPORT_WEBHOOK_URL }}" >> .env
+          echo "REPORT_LOG_CHANNEL_ID=${{ secrets.REPORT_LOG_CHANNEL_ID }}" >> .env
+          echo "MOD_ROLE_ID=${{ secrets.MOD_ROLE_ID }}" >> .env
+          echo "MEMBER_ROLE_ID=${{ secrets.MEMBER_ROLE_ID }}" >> .env
+          echo "CONTRIBUTOR_ROLE_ID=${{ secrets.CONTRIBUTOR_ROLE_ID }}" >> .env
+          echo "MAINTAINER_ROLE_ID=${{ secrets.MAINTAINER_ROLE_ID }}" >> .env
+          echo "Bot_DevLog_Webhook_URL=${{ secrets.BOT_DEVLOG_WEBHOOK_URL }}" >> .env
           echo "${{ secrets.EVENTS_JSON }}" | base64 -d > Event/event.json
 
       - name: Build, Tag, and Push Docker Image

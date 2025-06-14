@@ -38,26 +38,24 @@ This document provides setup, testing, and feature addition instructions.
    npm install
    ```
 
-3. Create a `config.json` file in the project root with your Discord credentials. You can simply rename the provided `.config.json` template file:
+3. Create a `.env` file in the project root with your Discord credentials. You can simply rename the provided `.env.example` file:
 
    ```bash
-   cp .config.json config.json
+   cp .env.example .env
    ```
 
-   Then edit the `config.json` file with your actual credentials:
+   Then edit the `.env` file with your actual credentials:
 
-   ```json
-   {
-     "CLIENT_ID": "your-client-id",
-     "TOKEN": "your-bot-token",
-     "GUILD_ID": "your-guild-id",
-     "MOD_ROLE_ID": "your-mod-role-id",
-     "REPORT_WEBHOOK_URL": "your-webhook-url",
-     "REPORT_LOG_CHANNEL_ID": "your-log-channel-id",
-     "MEMBER_ROLE_ID": "your-member-role-id",
-     "CONTRIBUTOR_ROLE_ID": "your-contributor-role-id",
-     "MAINTAINER_ROLE_ID": "your-maintainer-role-id"
-   }
+   ```
+   CLIENT_ID="your-client-id"
+   TOKEN="your-bot-token"
+   GUILD_ID="your-guild-id"
+   MOD_ROLE_ID="your-mod-role-id"
+   REPORT_WEBHOOK_URL="your-webhook-url"
+   REPORT_LOG_CHANNEL_ID="your-log-channel-id"
+   MEMBER_ROLE_ID="your-member-role-id"
+   CONTRIBUTOR_ROLE_ID="your-contributor-role-id"
+   MAINTAINER_ROLE_ID="your-maintainer-role-id"
    ```
 
 4. Validate your token configuration:
@@ -133,8 +131,8 @@ testCommandDefinitions();
 ### Project Structure
 
 - `index.js`: Main script for the bot's functionality
-- `.config.json`: Template configuration file that can be renamed and used as a starting point
-- `config.json`: Configuration file for sensitive credentials (gitignored)
+- `.env.example`: Template for environment variables.
+- `.env`: Your actual environment variables (gitignored)
 - `config-global.js`: Exports configuration values throughout the application
 - `commands.js`: Definitions for all commands available in the bot
 - `tokentest.js`: Script to validate token configuration
