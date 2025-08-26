@@ -39,7 +39,7 @@ const activities = require('./utils/bot/activities.js');
 const Table = require('cli-table3');
 const { handleMention } = require('./Src/Core/events/mentionHandler.js');
 const { loadEventHandlers } = require('./Event/event-loader.js');
-const { loadCommands } = require('./src/Core/command-loader.js');
+const { loadCommands } = require('./Src/Core/command-loader.js');
 const { displayFinalTable } = require('./src/Core/reporting.js');
 
 const client = new Client({
