@@ -19,11 +19,11 @@ const loadCommands = async (client) => {
   ];
 
   for (const folder of commandFolders) {
-    const commandFiles = await fs.readdir(path.join(__dirname, '..', '..', 'src', folder.name));
+    const commandFiles = await fs.readdir(path.join(__dirname, '..', folder.name));
 
     for (const file of commandFiles) {
       if (file.endsWith('.js')) {
-        const command = require(path.join(__dirname, '..', '..', 'src', folder.name, file));
+        const command = require(path.join(__dirname, '..', folder.name, file));
         if (folder.name === 'Slash-Commands') {
           commandCollections.slashCommands.set(command.data.name, command);
         } else {
