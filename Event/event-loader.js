@@ -100,6 +100,13 @@ function loadGatewayWelcome(client) {
   });
 }
 
+/** AutoMod actions relayed to the moderation log. */
+function loadAutoModLog(client) {
+  const { REPORT_LOG_CHANNEL_ID } = require('../Utils/bot/config-global');
+  const { initAutoModLog } = require('../Src/System-Admin/automod-log.js');
+  return initAutoModLog(client, REPORT_LOG_CHANNEL_ID);
+}
+
 /**
  * Loads all custom event handlers
  * @param {Client} client - The Discord client
@@ -110,6 +117,7 @@ async function loadEventHandlers(client) {
   await loadAnimalKeywordSystem(client);
   loadWelcomeSystem(client);
   await loadSystem('Gateway Welcome', () => loadGatewayWelcome(client));
+  await loadSystem('AutoMod Log', () => loadAutoModLog(client));
 
   console.log('[INFO] Custom event handlers loaded');
 }

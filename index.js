@@ -29,6 +29,7 @@ const client = new Client({
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.MessageContent, // privileged: prefix commands and events
     GatewayIntentBits.GuildMembers, // privileged: welcome DM
+    GatewayIntentBits.AutoModerationExecution, // AutoMod log
   ],
 });
 
