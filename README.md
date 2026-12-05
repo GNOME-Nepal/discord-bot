@@ -37,6 +37,10 @@ This Discord bot is built using:
 
    Then edit the `config.json` file with your actual credentials.
 
+   To link channels in the welcome DM, set `RULES_CHANNEL_ID`, `ANNOUNCEMENTS_CHANNEL_ID`, `INTRODUCTIONS_CHANNEL_ID` and `GENERAL_CHANNEL_ID`. Any left unset are skipped.
+
+   > **Note:** The bot needs the privileged **Server Members Intent** (`GatewayIntentBits.GuildMembers`) to detect new members and send the welcome DM. Enable it in the [Discord Developer Portal](https://discord.com/developers/applications) under your application's **Bot** settings.
+
 3. Validate configuration and start the bot:
    ```bash
    npm run ttest   # Validate token configuration
@@ -65,6 +69,7 @@ The bot supports two types of commands:
 - `Src/`: Command implementations
   - `Src/Slash-Commands/`: Slash commands
   - `Src/Member/`, `Src/Contributor/`, `Src/Maintainer/`: Role-based commands
+  - `Src/System-Admin/`: Server automation, such as the welcome DM for new members
 
 ## Testing
 
@@ -72,6 +77,7 @@ Run tests with:
 
 ```bash
 node tests/commandtest.js
+npm run wtest   # Welcome DM tests
 ```
 
 # Contributing
