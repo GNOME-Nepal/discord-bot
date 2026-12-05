@@ -107,6 +107,13 @@ function loadAutoModLog(client) {
   return initAutoModLog(client, REPORT_LOG_CHANNEL_ID);
 }
 
+/** Releases and good first issues from the GitHub org. */
+function loadGitHubFeed(client) {
+  const config = require('../Utils/bot/config-global');
+  const { initGitHubFeed } = require('../Src/System-Admin/github-feed.js');
+  return initGitHubFeed(client, config);
+}
+
 /**
  * Loads all custom event handlers
  * @param {Client} client - The Discord client
@@ -118,6 +125,7 @@ async function loadEventHandlers(client) {
   loadWelcomeSystem(client);
   await loadSystem('Gateway Welcome', () => loadGatewayWelcome(client));
   await loadSystem('AutoMod Log', () => loadAutoModLog(client));
+  await loadSystem('GitHub Feed', () => loadGitHubFeed(client));
 
   console.log('[INFO] Custom event handlers loaded');
 }
