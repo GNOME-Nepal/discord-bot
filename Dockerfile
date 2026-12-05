@@ -1,18 +1,19 @@
 # GNOME Nepal Discord Bot Dockerfile
+# The deploy workflow writes config.json and Event/event.json into the build
+# context before building, so they are copied into the image with the code.
 
-FROM node:18-alpine AS builder
+FROM node:22-alpine
 WORKDIR /app
-COPY package*.json ./
-COPY . .
-RUN npm install
-
-FROM node:18-alpine
-WORKDIR /app
-
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package*.json ./
-COPY . .
-
-
 ENV NODE_ENV=production
+
+# Run as the unprivileged node user; it owns /app so the bot can write
+# runtime files such as restart-info.json.
+RUN chown node:node /app
+USER node
+
+COPY --chown=node:node package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+
+COPY --chown=node:node . .
+
 CMD ["node", "index.js"]
