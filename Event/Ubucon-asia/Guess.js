@@ -32,11 +32,14 @@ const {
 } = require('discord.js');
 const axios = require('axios');
 
-const eventConfig = require('../event.json');
-const MONITORED_CHANNEL_ID = eventConfig.Channel_id;
+const {
+  UBUCON_GUESS_CHANNEL_ID: MONITORED_CHANNEL_ID,
+  UBUCON_LOG_CHANNEL_ID: LOG_CHANNEL_ID,
+  UBUCON_MASCOT,
+} = require('../../Utils/bot/config-global');
 const INCORRECT_GUESS_EMOJI = '<:gnome:1342508917560971325>';
 const CORRECT_GUESS_EMOJI = '<:gnome:1342508917560971325>';
-const MASCOT = eventConfig.Mascot.toLowerCase();
+const MASCOT = UBUCON_MASCOT.toLowerCase();
 
 // API URL for animal search
 // Using Wikipedia API instead of A-Z Animals due to 403 errors
@@ -507,9 +510,7 @@ async function handleMessage(message) {
         ],
       });
 
-      const logChannel = message.guild.channels.cache.get(
-        eventConfig.UbuconAsia2025,
-      );
+      const logChannel = message.guild.channels.cache.get(LOG_CHANNEL_ID);
       if (logChannel) {
         let logColor, logDescription;
 
@@ -566,6 +567,8 @@ async function handleMessage(message) {
  * @returns {boolean} - True if the message correctly guesses the mascot
  */
 function isCorrectMascotGuess(content) {
+  if (!MASCOT) return false; // UBUCON_MASCOT not set
+
   const lowerContent = content.toLowerCase();
 
   if (lowerContent.includes(MASCOT)) {
@@ -587,7 +590,7 @@ function isCorrectMascotGuess(content) {
 function initAnimalKeywordSystem(client) {
   if (!MONITORED_CHANNEL_ID) {
     console.warn(
-      '[WARN] Guess the Mascot Event: No monitored channel ID specified in event.json',
+      '[WARN] Guess the Mascot Event: UBUCON_GUESS_CHANNEL_ID is not set',
     );
     return;
   }

@@ -3,7 +3,7 @@
  *
  *   npm run deploy
  *
- * Needs TOKEN, CLIENT_ID and GUILD_ID (config.json or environment). Run it
+ * Needs TOKEN, CLIENT_ID and GUILD_ID (.env or environment). Run it
  * after adding, removing or changing a slash command's name or options. The
  * bot also registers commands on startup unless REGISTER_COMMANDS_ON_START is
  * set to false.

@@ -5,7 +5,7 @@
  * handlers and logs in. Command, event and config logic lives in:
  *   Utils/cmds/commandLoader.js     loads Src/ commands
  *   Utils/bot/registerCommands.js   slash command registration
- *   Utils/bot/config-global.js      config.json + environment variables
+ *   Utils/bot/config-global.js      settings from environment variables / .env
  *   Src/Core/events/                interaction, prefix, mention, ready handlers
  *   Event/event-loader.js           welcome DM and community event systems
  *
@@ -63,7 +63,7 @@ client.once(Events.ClientReady, () => onReady(client, state));
 (async () => {
   if (!config.TOKEN) {
     console.error(
-      '[CRITICAL] TOKEN is not set. Add it to config.json or the TOKEN environment variable.',
+      '[CRITICAL] TOKEN is not set. Add it to .env or the environment (see .env.example).',
     );
     process.exit(1);
   }

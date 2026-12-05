@@ -17,8 +17,8 @@ const originalConsole = {
 
 let webhook = null;
 try {
-  if (config.Bot_DevLog_Webhook_URL) {
-    webhook = new WebhookClient({ url: config.Bot_DevLog_Webhook_URL });
+  if (config.BOT_DEVLOG_WEBHOOK_URL) {
+    webhook = new WebhookClient({ url: config.BOT_DEVLOG_WEBHOOK_URL });
   }
 } catch (err) {
   originalConsole.error('Failed to initialize Discord webhook:', err);

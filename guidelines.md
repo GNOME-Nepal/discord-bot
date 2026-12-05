@@ -38,26 +38,11 @@ This document provides setup, testing, and feature addition instructions.
    npm install
    ```
 
-3. Create a `config.json` file in the project root with your Discord credentials. You can simply rename the provided `.config.json` template file:
+3. Create a `.env` file from the template and fill in your bot's values
+   (each setting is explained in the file):
 
    ```bash
-   cp .config.json config.json
-   ```
-
-   Then edit the `config.json` file with your actual credentials:
-
-   ```json
-   {
-     "CLIENT_ID": "your-client-id",
-     "TOKEN": "your-bot-token",
-     "GUILD_ID": "your-guild-id",
-     "MOD_ROLE_ID": "your-mod-role-id",
-     "REPORT_WEBHOOK_URL": "your-webhook-url",
-     "REPORT_LOG_CHANNEL_ID": "your-log-channel-id",
-     "MEMBER_ROLE_ID": "your-member-role-id",
-     "CONTRIBUTOR_ROLE_ID": "your-contributor-role-id",
-     "MAINTAINER_ROLE_ID": "your-maintainer-role-id"
-   }
+   cp .env.example .env
    ```
 
 4. Validate your token configuration:
@@ -80,7 +65,7 @@ Tests live in `Src/Core/tests/` and end in `.test.js`.
 
 ```bash
 npm test                                # all unit tests
-CONFIG_PATH=.config.json npm run check  # dry run with the sample config
+npm run check                           # dry run, no token or network needed
 ```
 
 ### Adding New Tests

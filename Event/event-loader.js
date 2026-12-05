@@ -13,11 +13,11 @@ const path = require('path');
  */
 async function loadAnimalKeywordSystem(client) {
   try {
-    const eventConfig = require('./event.json');
+    const { UBUCON_GUESS_ENABLED } = require('../Utils/bot/config-global');
 
-    if (eventConfig.Special_key !== 'Enable') {
+    if (!UBUCON_GUESS_ENABLED) {
       console.log(
-        '[INFO] Animal Keyword Detection System is disabled. Set "Special_key": "Enable" in event.json to enable it.',
+        '[INFO] Animal Keyword Detection System is disabled. Set UBUCON_GUESS_ENABLED=true to enable it.',
       );
       return;
     }

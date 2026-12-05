@@ -28,43 +28,53 @@ A Discord bot specifically designed for the GNOME Nepal community server, featur
    npm install
    ```
 
-2. Create your configuration from the template:
+2. Create your `.env` from the template and fill it in:
 
    ```bash
-   cp .config.json config.json
+   cp .env.example .env
    ```
 
-   Fill in `config.json` with your bot's values. Any key can also be set as
-   an environment variable (or in a `.env` file, see `.env.example`), and the
-   environment wins over `config.json`. Template values such as
-   `YOUR_GUILD_ID_HERE` count as unset.
+   All settings are environment variables. `.env` is for local development
+   and is gitignored; real environment variables win over it.
 
 3. Check the setup, then start the bot:
 
    ```bash
-   npm run check   # load config and all commands, no network
+   npm run check   # load settings and all commands, no network
    npm run deploy  # register slash commands in GUILD_ID
    npm run dev     # start with auto-reload (npm start in production)
    ```
 
 ## Configuration
 
-| Key                                                                                              | Required       | Used for                                                               |
-| ------------------------------------------------------------------------------------------------ | -------------- | ---------------------------------------------------------------------- |
-| `TOKEN`                                                                                          | yes            | Bot token from the Discord Developer Portal                            |
-| `CLIENT_ID`                                                                                      | yes            | Application ID, for slash command registration                         |
-| `GUILD_ID`                                                                                       | yes            | Server ID (comma separated for several servers)                        |
-| `MEMBER_ROLE_ID`                                                                                 | for `sudo`     | Role allowed to run member commands                                    |
-| `CONTRIBUTOR_ROLE_ID`                                                                            | for `$sudo`    | Role allowed to run contributor commands                               |
-| `MAINTAINER_ROLE_ID`                                                                             | for `$packman` | Role allowed to run maintainer commands                                |
-| `MOD_ROLE_ID`                                                                                    | no             | Moderator role                                                         |
-| `GITHUB_TOKEN`                                                                                   | no             | Raises the GitHub API rate limit for `/about` and `/contributors`      |
-| `REPORT_WEBHOOK_URL`                                                                             | for `/report`  | Webhook that receives reports                                          |
-| `REPORT_LOG_CHANNEL_ID`                                                                          | no             | Report log channel                                                     |
-| `RULES_CHANNEL_ID`, `ANNOUNCEMENTS_CHANNEL_ID`, `INTRODUCTIONS_CHANNEL_ID`, `GENERAL_CHANNEL_ID` | no             | Channel links in the welcome DM                                        |
-| `Bot_DevLog_Channel_ID`, `Bot_DevLog_Webhook_URL`                                                | no             | Forward bot logs to a Discord channel                                  |
-| `REGISTER_COMMANDS_ON_START`                                                                     | no             | Defaults to `true`. Set `false` to register only with `npm run deploy` |
-| `CONFIG_PATH`                                                                                    | no             | Environment only: read a different JSON config file                    |
+All settings are listed with comments in [`.env.example`](.env.example).
+
+| Variable                                                                                                      | Required       | Used for                                                               |
+| ------------------------------------------------------------------------------------------------------------- | -------------- | ---------------------------------------------------------------------- |
+| `TOKEN`                                                                                                       | yes            | Bot token from the Discord Developer Portal                            |
+| `CLIENT_ID`                                                                                                   | yes            | Application ID, for slash command registration                         |
+| `GUILD_ID`                                                                                                    | yes            | Server ID (comma separated for several servers)                        |
+| `MEMBER_ROLE_ID`                                                                                              | for `sudo`     | Role allowed to run member commands                                    |
+| `CONTRIBUTOR_ROLE_ID`                                                                                         | for `$sudo`    | Role allowed to run contributor commands                               |
+| `MAINTAINER_ROLE_ID`                                                                                          | for `$packman` | Role allowed to run maintainer commands                                |
+| `MOD_ROLE_ID`                                                                                                 | no             | Moderator role                                                         |
+| `GITHUB_TOKEN`                                                                                                | no             | Raises the GitHub API rate limit for `/about` and `/contributors`      |
+| `REPORT_WEBHOOK_URL`                                                                                          | for `/report`  | Webhook that receives reports                                          |
+| `REPORT_LOG_CHANNEL_ID`                                                                                       | no             | Report log channel                                                     |
+| `RULES_CHANNEL_ID`, `ANNOUNCEMENTS_CHANNEL_ID`, `INTRODUCTIONS_CHANNEL_ID`, `GENERAL_CHANNEL_ID`              | no             | Channel links in the welcome DM                                        |
+| `BOT_DEVLOG_CHANNEL_ID`, `BOT_DEVLOG_WEBHOOK_URL`                                                             | no             | Forward bot logs to a Discord channel                                  |
+| `REGISTER_COMMANDS_ON_START`                                                                                  | no             | Defaults to `true`. Set `false` to register only with `npm run deploy` |
+| `UBUCON_GUESS_ENABLED`, `UBUCON_GUESS_CHANNEL_ID`, `UBUCON_LOG_CHANNEL_ID`, `UBUCON_MASCOT`, `UBUCON_WEBSITE` | no             | UbuCon Asia "Guess the Mascot" event                                   |
+
+**Moving from `config.json`:** the old `config.json` and `Event/event.json`
+files are deprecated. If they exist, the bot still reads any value that is not
+set in the environment and logs a warning. Copy the values into `.env` (or the
+host's environment variables) and delete the files. Renamed keys:
+`Bot_DevLog_Channel_ID` → `BOT_DEVLOG_CHANNEL_ID`,
+`Bot_DevLog_Webhook_URL` → `BOT_DEVLOG_WEBHOOK_URL`, and in `event.json`
+`Special_key` → `UBUCON_GUESS_ENABLED`, `Channel_id` → `UBUCON_GUESS_CHANNEL_ID`,
+`UbuconAsia2025` → `UBUCON_LOG_CHANNEL_ID`, `Mascot` → `UBUCON_MASCOT`,
+`Web` → `UBUCON_WEBSITE`.
 
 The bot uses the **Server Members** and **Message Content** privileged
 intents. Enable both under _Bot_ in the Discord Developer Portal.
@@ -101,7 +111,7 @@ Src/
   Core/tests/                unit tests (*.test.js)
 Event/                       community event systems (event-loader.js)
 Utils/
-  bot/config-global.js       configuration (config.json + environment)
+  bot/config-global.js       settings from environment variables / .env
   bot/registerCommands.js    slash command registration
   cmds/commandLoader.js      loads every command under Src/
 ```
@@ -110,21 +120,24 @@ Utils/
 
 ```bash
 npm test               # unit tests (node:test, no network)
-npm run check          # dry run against config.json / environment
-CONFIG_PATH=.config.json npm run check   # dry run against the sample config
+npm run check          # dry run with your .env (also works with nothing set)
 npm run format:check   # Prettier
 npm run ttest          # check real tokens against Discord and GitHub (network)
 ```
 
-CI runs the formatting check, the unit tests and the sample-config dry run on
+CI runs the formatting check, the unit tests and a dry run with no settings on
 every pull request.
 
 ## Deployment
 
 Pushing to `main` builds the Docker image, publishes it to GHCR and redeploys
-it on CapRover (`.github/workflows/build-docker-file.yaml`). The workflow
-writes `config.json` and `Event/event.json` from the `CONFIG_JSON` and
-`EVENTS_JSON` secrets (base64) before building.
+it on CapRover (`.github/workflows/build-docker-file.yaml`). Set the bot's
+settings as environment variables on the CapRover app (_App Configs →
+Environmental Variables_); no settings file is baked into the image.
+
+While the old `CONFIG_JSON` and `EVENTS_JSON` repository secrets exist, the
+workflow still writes `config.json` and `Event/event.json` into the image as a
+fallback. Delete those secrets once the CapRover environment variables are set.
 
 # Contributing
 

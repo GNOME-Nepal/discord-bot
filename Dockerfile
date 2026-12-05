@@ -1,6 +1,6 @@
 # GNOME Nepal Discord Bot Dockerfile
-# The deploy workflow writes config.json and Event/event.json into the build
-# context before building, so they are copied into the image with the code.
+# Settings come from environment variables set on the host (CapRover app
+# env vars). No .env file is copied into the image (see .dockerignore).
 
 FROM node:22-alpine
 WORKDIR /app

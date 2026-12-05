@@ -28,7 +28,5 @@ jobs:
       - name: Unit tests
         run: npm test
 
-      - name: Dry run with the sample config (no token, no network)
+      - name: Dry run with no settings (no token, no network)
         run: npm run check
-        env:
-          CONFIG_PATH: .config.json

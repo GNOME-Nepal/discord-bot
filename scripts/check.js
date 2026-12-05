@@ -3,8 +3,7 @@
  * commands exactly as they would be sent to Discord. Makes no network calls
  * and needs no real token.
  *
- *   npm run check                                 uses config.json / env
- *   CONFIG_PATH=.config.json npm run check        uses the sample config
+ *   npm run check     uses .env / the environment (works with nothing set)
  */
 const config = require('../Utils/bot/config-global');
 const { loadCommands } = require('../Utils/cmds/commandLoader');
