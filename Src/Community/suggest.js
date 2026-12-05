@@ -198,8 +198,7 @@ module.exports = {
         `Your suggestion #${number} in ${interaction.guild.name} is now **${STATUSES[status].label}**.${item.note ? `\n> ${item.note}` : ''}`,
       )
       .catch(() => {});
-    return replyPrivately(
-      interaction,
+    return interaction.editReply(
       `Suggestion #${number} is now **${STATUSES[status].label}**.${edited ? '' : ' (The original post could not be found.)'}`,
     );
   },

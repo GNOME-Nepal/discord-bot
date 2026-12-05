@@ -157,8 +157,18 @@ const handlers = {
       );
     }
     getLinks().link(interaction.user.id, user.login);
-    const embed = await syncMember(interaction, user.login);
-    return privately(interaction, { content: '✅ Linked!', embeds: [embed] });
+    try {
+      const embed = await syncMember(interaction, user.login);
+      return privately(interaction, { content: '✅ Linked!', embeds: [embed] });
+    } catch (error) {
+      console.warn(
+        `[WARN] GitHub role sync for ${user.login}: ${error.message}`,
+      );
+      return privately(
+        interaction,
+        `✅ Linked to \`${user.login}\`, but checking roles failed (${error.message}). Try \`/link-github sync\` later.`,
+      );
+    }
   },
 
   async sync(interaction) {

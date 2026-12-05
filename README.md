@@ -72,28 +72,32 @@ All settings are listed with comments in [`.env.example`](.env.example).
 
 ### Community feature settings
 
-Every feature below is **off until its key is set**, so the bot runs with any
-subset. Channel IDs marked _(fill in)_ are guesses from the public Discord
-guide and must be confirmed by a server admin.
+Features that need a new channel (gateway welcome, GitHub feed, suggestions,
+tickets) stay **off until their key is set**. Features that use existing keys
+work as soon as the bot starts: the moderation commands and AutoMod log (with
+`REPORT_LOG_CHANNEL_ID`), `/event`, `/poll`, and `/link-github` role grants
+(with `CONTRIBUTOR_ROLE_ID`/`MAINTAINER_ROLE_ID`; note that Maintainer unlocks
+the `$packman` commands). Channel IDs marked _(fill in)_ are guesses from the
+public Discord guide and must be confirmed by a server admin.
 
-| Variable                                    | Feature                                                          | Notes                                                                                  |
-| ------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `WELCOME_CHANNEL_ID`                        | Welcome in #gateway                                              | _(fill in)_ #gateway is probably `1291070895057670207`                                 |
-| `INTRODUCTIONS_CHANNEL_ID`                  | Welcome in #gateway, welcome DM                                  | _(fill in)_ #introduce is probably `1291070896236269568`                               |
-| `COMMANDS_CHANNEL_ID`                       | Welcome `/nick` reminder                                         | _(fill in)_ #commands is probably `1298337866270642226`                                |
-| `REPORT_LOG_CHANNEL_ID`                     | Moderation cases, AutoMod log, ticket transcripts, role sync log | existing key                                                                           |
-| `MOD_ROLE_ID`                               | Pinged in new tickets; counts as staff                           | existing key                                                                           |
-| `CONTRIBUTOR_ROLE_ID`, `MAINTAINER_ROLE_ID` | Granted by `/link-github`                                        | existing keys                                                                          |
-| `GITHUB_TOKEN`                              | Role sync and feed                                               | optional; raises the rate limit and is **required to grant Maintainer**                |
-| `GITHUB_ORG`                                | Role sync and feed                                               | default `GNOME-Nepal`                                                                  |
-| `GITHUB_FEED_CHANNEL_ID`                    | GitHub feed                                                      | _(fill in)_                                                                            |
-| `GITHUB_FEED_INTERVAL_MINUTES`              | GitHub feed                                                      | default `15`, minimum `5`                                                              |
-| `GITHUB_FEED_LABEL`                         | GitHub feed                                                      | default `good first issue`                                                             |
-| `ANNOUNCEMENTS_CHANNEL_ID`                  | `/event create` default channel                                  | existing key                                                                           |
-| `EVENT_TIMEZONE_OFFSET`                     | `/event create`                                                  | default `+05:45` (Nepal)                                                               |
-| `SUGGESTIONS_CHANNEL_ID`                    | `/suggest`, default for `/poll`                                  | _(fill in)_                                                                            |
-| `TICKET_CHANNEL_ID`                         | `/ticket`                                                        | _(fill in)_ a text channel only moderators can read; tickets are private threads in it |
-| `DATA_DIR`                                  | Storage                                                          | default `./data` (`/app/data` in Docker)                                               |
+| Variable                                    | Feature                                                          | Notes                                                                                                                                                                                            |
+| ------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `WELCOME_CHANNEL_ID`                        | Welcome in #gateway                                              | _(fill in)_ #gateway is probably `1291070895057670207`                                                                                                                                           |
+| `INTRODUCTIONS_CHANNEL_ID`                  | Welcome in #gateway, welcome DM                                  | _(fill in)_ #introduce is probably `1291070896236269568`                                                                                                                                         |
+| `COMMANDS_CHANNEL_ID`                       | Welcome `/nick` reminder                                         | _(fill in)_ #commands is probably `1298337866270642226`                                                                                                                                          |
+| `REPORT_LOG_CHANNEL_ID`                     | Moderation cases, AutoMod log, ticket transcripts, role sync log | existing key                                                                                                                                                                                     |
+| `MOD_ROLE_ID`                               | Pinged in new tickets; counts as staff                           | existing key                                                                                                                                                                                     |
+| `CONTRIBUTOR_ROLE_ID`, `MAINTAINER_ROLE_ID` | Granted by `/link-github`                                        | existing keys                                                                                                                                                                                    |
+| `GITHUB_TOKEN`                              | Role sync and feed                                               | optional; raises the rate limit and is **required to grant Maintainer**                                                                                                                          |
+| `GITHUB_ORG`                                | Role sync and feed                                               | default `GNOME-Nepal`                                                                                                                                                                            |
+| `GITHUB_FEED_CHANNEL_ID`                    | GitHub feed                                                      | _(fill in)_                                                                                                                                                                                      |
+| `GITHUB_FEED_INTERVAL_MINUTES`              | GitHub feed                                                      | default `15`, minimum `5`                                                                                                                                                                        |
+| `GITHUB_FEED_LABEL`                         | GitHub feed                                                      | default `good first issue`                                                                                                                                                                       |
+| `ANNOUNCEMENTS_CHANNEL_ID`                  | `/event create` default channel                                  | existing key                                                                                                                                                                                     |
+| `EVENT_TIMEZONE_OFFSET`                     | `/event create`                                                  | default `+05:45` (Nepal)                                                                                                                                                                         |
+| `SUGGESTIONS_CHANNEL_ID`                    | `/suggest`, default for `/poll`                                  | _(fill in)_                                                                                                                                                                                      |
+| `TICKET_CHANNEL_ID`                         | `/ticket`                                                        | _(fill in)_ a text channel members can **view** (sending can be denied); tickets are private threads in it, so only the opener and moderators see each one. Give moderators Manage Threads there |
+| `DATA_DIR`                                  | Storage                                                          | default `./data` (`/app/data` in Docker)                                                                                                                                                         |
 
 **Moving from `config.json`:** the old `config.json` and `Event/event.json`
 files are deprecated. If they exist, the bot still reads any value that is not
@@ -116,16 +120,17 @@ Gateway intents (Developer Portal → _Bot_):
 
 Bot role permissions:
 
-| Permission                                                                    | Needed for                                                    |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| View Channels, Send Messages, Embed Links, Attach Files, Read Message History | everything                                                    |
-| Timeout Members, Kick Members, Ban Members                                    | `/timeout`, `/kick`, `/ban`, `/unban`                         |
-| Manage Roles (bot role above Contributor and Maintainer)                      | `/link-github` role sync                                      |
-| Manage Server                                                                 | receiving AutoMod action events                               |
-| Create Private Threads, Send Messages in Threads, Manage Threads              | `/ticket`, suggestion threads                                 |
-| Create Events (or Manage Events)                                              | `/event create`                                               |
-| Mention @everyone, @here and All Roles                                        | only if the role pinged by `/event create` is not mentionable |
-| Manage Messages                                                               | `$packman purge`                                              |
+| Permission                                                                              | Needed for                                                    |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| View Channels, Send Messages, Embed Links, Attach Files, Read Message History           | everything                                                    |
+| Timeout Members, Kick Members, Ban Members                                              | `/timeout`, `/kick`, `/ban`, `/unban`                         |
+| Manage Roles (bot role above Contributor and Maintainer)                                | `/link-github` role sync                                      |
+| Manage Server                                                                           | receiving AutoMod action events                               |
+| Create Private Threads, Create Public Threads, Send Messages in Threads, Manage Threads | `/ticket`, suggestion threads                                 |
+| Send Polls                                                                              | `/poll`                                                       |
+| Create Events (or Manage Events)                                                        | `/event create`                                               |
+| Mention @everyone, @here and All Roles                                                  | only if the role pinged by `/event create` is not mentionable |
+| Manage Messages                                                                         | `$packman purge`                                              |
 
 Moderation commands also check that both the caller and the bot rank above
 the target.
@@ -146,7 +151,10 @@ Moderation cases, suggestions, tickets, GitHub links and feed state are small
 JSON files in `DATA_DIR` (no database). In Docker the folder is `/app/data`.
 **On CapRover, add a persistent directory mapped to `/app/data`** (App
 Configs → Persistent Directories), or the data is wiped on every deploy and
-case numbers start again at 1.
+case numbers start again at 1. A CapRover persistent directory (a Docker
+named volume) starts out owned by the image's `node` user, so it is writable.
+If you bind-mount a host path instead, make it writable by UID 1000
+(`chown 1000:1000 <path>`).
 
 ## Slash Commands
 
