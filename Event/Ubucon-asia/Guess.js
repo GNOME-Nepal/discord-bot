@@ -545,12 +545,13 @@ async function handleMessage(message) {
         await logChannel.send({ embeds: [logEmbed] });
       }
 
-      await message.react(isCorrectGuess ? CORRECT_GUESS_EMOJI : INCORRECT_GUESS_EMOJI);
+      await message.react(
+        isCorrectGuess ? CORRECT_GUESS_EMOJI : INCORRECT_GUESS_EMOJI,
+      );
     } else {
       await message.delete();
       const reply = await message.channel.send({
         content: `${message.author}, Please include an animal name in your guess!`,
-        ephemeral: true,
       });
       setTimeout(() => reply.delete(), 5000); // 5 seconds after deleting prompt message
     }
