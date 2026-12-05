@@ -63,6 +63,7 @@ class GitHubClient {
       throw new RateLimitError(this.resetAt);
     }
     if (!res.ok) throw new Error(`GitHub ${res.status} for ${path}`);
+    if (res.status === 204) return { status: 204, data: null }; // no body
     return {
       status: res.status,
       data: await res.json(),

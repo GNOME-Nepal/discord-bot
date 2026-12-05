@@ -179,6 +179,22 @@ test('an item that fails to post is retried on the next poll', async () => {
   assert.deepEqual(posted, ['release:9']);
 });
 
+test('reads trimmed labeled payloads and builds fallback URLs', () => {
+  const event = {
+    type: 'IssuesEvent',
+    repo: { name: 'GNOME-Nepal/website' },
+    payload: {
+      action: 'labeled',
+      label: { name: LABEL },
+      labels: [{ name: LABEL }],
+      issue: { id: 77, number: 12, state: 'open' },
+    },
+  };
+  const [item] = extractFeedItems([event], LABEL);
+  assert.equal(item.url, 'https://github.com/GNOME-Nepal/website/issues/12');
+  assert.deepEqual(item.labels, [LABEL]);
+});
+
 test('builds embeds for releases and issues', () => {
   const [rel, iss] = extractFeedItems(
     [issue(2, 'opened', [LABEL]), release(1)],

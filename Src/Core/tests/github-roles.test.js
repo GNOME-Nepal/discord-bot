@@ -153,7 +153,11 @@ const fakeFetch =
       status: route.status ?? 200,
       ok: (route.status ?? 200) < 400,
       headers: { get: (k) => h.get(k.toLowerCase()) ?? null },
-      json: async () => route.body,
+      json: async () => {
+        if ((route.status ?? 200) === 204)
+          throw new SyntaxError('Unexpected end of JSON input');
+        return route.body;
+      },
     };
   };
 

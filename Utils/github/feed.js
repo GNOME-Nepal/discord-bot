@@ -33,13 +33,16 @@ function extractFeedItems(events, label) {
       p.release
     ) {
       if (p.release.draft) continue;
+      const tag = p.release.tag_name ?? '';
       items.set(`release:${p.release.id}`, {
         id: `release:${p.release.id}`,
         kind: 'release',
         repo,
-        title: p.release.name || p.release.tag_name,
-        tag: p.release.tag_name,
-        url: p.release.html_url,
+        title: p.release.name || tag,
+        tag,
+        url:
+          p.release.html_url ??
+          `https://github.com/${repo}/releases/tag/${encodeURIComponent(tag)}`,
         author: p.release.author?.login ?? event.actor?.login,
         body: p.release.body ?? '',
         prerelease: Boolean(p.release.prerelease),
@@ -48,20 +51,25 @@ function extractFeedItems(events, label) {
     }
 
     if (event.type === 'IssuesEvent' && p.issue && !p.issue.pull_request) {
+      // Labeled events carry the label at the top level (`label`, `labels`);
+      // some payloads are trimmed, so check every place a label can be.
+      const labels = [...(p.issue.labels ?? []), ...(p.labels ?? [])];
       const labelled =
-        (p.action === 'opened' && hasLabel(p.issue.labels, label)) ||
+        (p.action === 'opened' && hasLabel(labels, label)) ||
         (p.action === 'labeled' && hasLabel([p.label ?? {}], label));
       if (!labelled || p.issue.state === 'closed') continue;
       items.set(`issue:${p.issue.id}`, {
         id: `issue:${p.issue.id}`,
         kind: 'issue',
         repo,
-        title: p.issue.title,
+        title: p.issue.title ?? `Issue #${p.issue.number}`,
         number: p.issue.number,
-        url: p.issue.html_url,
+        url:
+          p.issue.html_url ??
+          `https://github.com/${repo}/issues/${p.issue.number}`,
         author: p.issue.user?.login,
         body: p.issue.body ?? '',
-        labels: (p.issue.labels ?? []).map((l) => l.name ?? l),
+        labels: [...new Set(labels.map((l) => l.name ?? l))],
         createdAt: p.issue.created_at ?? event.created_at,
       });
     }
@@ -122,8 +130,11 @@ async function pollFeed({ github, org, label, state, post }) {
   }
 
   const skipped = current.initialized ? [] : items.map((i) => i.id);
+  // If a post failed, keep the old ETag so the next poll gets the events
+  // again (instead of a 304) and retries the unposted item.
+  const allPosted = posted.length === fresh.length;
   state.save({
-    etag: res.etag ?? null,
+    etag: allPosted ? (res.etag ?? null) : current.etag,
     initialized: true,
     seen: rememberSeen(current.seen, [...skipped, ...posted]),
   });
