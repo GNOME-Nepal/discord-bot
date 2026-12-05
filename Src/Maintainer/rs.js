@@ -1,4 +1,9 @@
-const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+const {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  MessageFlags,
+} = require('discord.js');
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -38,7 +43,7 @@ module.exports = {
       if (interaction.user.id !== message.author.id) {
         return interaction.reply({
           content: 'Only the command initiator can use these buttons.',
-          ephemeral: true,
+          flags: MessageFlags.Ephemeral,
         });
       }
 

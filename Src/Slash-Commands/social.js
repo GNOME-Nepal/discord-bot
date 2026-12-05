@@ -68,12 +68,13 @@ module.exports = {
 
       let remainingTimeLocal = remainingTime;
 
-      const message = await interaction.reply({
+      const { resource } = await interaction.reply({
         content: `Time remaining: ${remainingTimeLocal} seconds`,
         embeds: [embed],
         components: [row],
-        fetchReply: true,
+        withResponse: true,
       });
+      const message = resource.message;
 
       const filter = (i) =>
         i.customId === 'select-social' && i.user.id === interaction.user.id;

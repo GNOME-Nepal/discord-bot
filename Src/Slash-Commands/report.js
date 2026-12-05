@@ -98,9 +98,9 @@ module.exports = {
 
       const instructions = await sendTemporaryMessage(modalInteraction, null, {
         embeds: [evidenceEmbed],
-        fetchReply: true,
       });
-      if (instructions) cleanupQueue.push(instructions);
+      // Only real messages can be cleaned up; a first reply is an InteractionResponse
+      if (instructions?.attachments) cleanupQueue.push(instructions);
 
       evidenceCollector.on('collect', async (m) => {
         try {

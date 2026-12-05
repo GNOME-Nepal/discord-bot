@@ -13,11 +13,11 @@ const path = require('path');
  */
 async function loadAnimalKeywordSystem(client) {
   try {
-    const eventConfig = require('./event.json');
+    const { UBUCON_GUESS_ENABLED } = require('../Utils/bot/config-global');
 
-    if (eventConfig.Special_key !== 'Enable') {
+    if (!UBUCON_GUESS_ENABLED) {
       console.log(
-        '[INFO] Animal Keyword Detection System is disabled. Set "Special_key": "Enable" in event.json to enable it.',
+        '[INFO] Animal Keyword Detection System is disabled. Set UBUCON_GUESS_ENABLED=true to enable it.',
       );
       return;
     }
@@ -71,6 +71,50 @@ function loadWelcomeSystem(client) {
 }
 
 /**
+ * Run one system's init function, logging instead of crashing on errors.
+ * @param {string} name - shown in the logs
+ * @param {Function} init - returns false when the system is disabled
+ */
+async function loadSystem(name, init) {
+  try {
+    const enabled = await init();
+    if (enabled !== false) console.log(`[INFO] Loaded ${name}`);
+  } catch (error) {
+    console.error(`[ERROR] Failed to load ${name}:`, error.message);
+  }
+}
+
+/** Welcome message in the gateway channel. */
+function loadGatewayWelcome(client) {
+  const config = require('../Utils/bot/config-global');
+  const {
+    initGatewayWelcome,
+  } = require('../Src/System-Admin/gateway-welcome.js');
+  return initGatewayWelcome(client, {
+    channelId: config.WELCOME_CHANNEL_ID,
+    channels: {
+      introductions: config.INTRODUCTIONS_CHANNEL_ID,
+      commands: config.COMMANDS_CHANNEL_ID,
+      rules: config.RULES_CHANNEL_ID,
+    },
+  });
+}
+
+/** AutoMod actions relayed to the moderation log. */
+function loadAutoModLog(client) {
+  const { REPORT_LOG_CHANNEL_ID } = require('../Utils/bot/config-global');
+  const { initAutoModLog } = require('../Src/System-Admin/automod-log.js');
+  return initAutoModLog(client, REPORT_LOG_CHANNEL_ID);
+}
+
+/** Releases and good first issues from the GitHub org. */
+function loadGitHubFeed(client) {
+  const config = require('../Utils/bot/config-global');
+  const { initGitHubFeed } = require('../Src/System-Admin/github-feed.js');
+  return initGitHubFeed(client, config);
+}
+
+/**
  * Loads all custom event handlers
  * @param {Client} client - The Discord client
  */
@@ -79,6 +123,9 @@ async function loadEventHandlers(client) {
 
   await loadAnimalKeywordSystem(client);
   loadWelcomeSystem(client);
+  await loadSystem('Gateway Welcome', () => loadGatewayWelcome(client));
+  await loadSystem('AutoMod Log', () => loadAutoModLog(client));
+  await loadSystem('GitHub Feed', () => loadGitHubFeed(client));
 
   console.log('[INFO] Custom event handlers loaded');
 }

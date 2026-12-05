@@ -19,7 +19,7 @@ This document provides setup, testing, and feature addition instructions.
 
 ### Prerequisites
 
-- Node.js (v16.6.0 or later recommended)
+- Node.js 22 or later
 - npm (comes with Node.js)
 - A Discord account with access to the [Discord Developer Portal](https://discord.com/developers/applications)
 
@@ -38,26 +38,11 @@ This document provides setup, testing, and feature addition instructions.
    npm install
    ```
 
-3. Create a `config.json` file in the project root with your Discord credentials. You can simply rename the provided `.config.json` template file:
+3. Create a `.env` file from the template and fill in your bot's values
+   (each setting is explained in the file):
 
    ```bash
-   cp .config.json config.json
-   ```
-
-   Then edit the `config.json` file with your actual credentials:
-
-   ```json
-   {
-     "CLIENT_ID": "your-client-id",
-     "TOKEN": "your-bot-token",
-     "GUILD_ID": "your-guild-id",
-     "MOD_ROLE_ID": "your-mod-role-id",
-     "REPORT_WEBHOOK_URL": "your-webhook-url",
-     "REPORT_LOG_CHANNEL_ID": "your-log-channel-id",
-     "MEMBER_ROLE_ID": "your-member-role-id",
-     "CONTRIBUTOR_ROLE_ID": "your-contributor-role-id",
-     "MAINTAINER_ROLE_ID": "your-maintainer-role-id"
-   }
+   cp .env.example .env
    ```
 
 4. Validate your token configuration:
@@ -75,75 +60,41 @@ This document provides setup, testing, and feature addition instructions.
 
 ### Running Tests
 
-The project uses Node.js's built-in `assert` module for testing. Tests are located in the `tests` directory.
-
-To run all tests:
+The project uses Node.js's built-in test runner (`node:test`) and `assert`.
+Tests live in `Src/Core/tests/` and end in `.test.js`.
 
 ```bash
-node tests/commandtest.js
+npm test                                # all unit tests
+npm run check                           # dry run, no token or network needed
 ```
 
 ### Adding New Tests
 
-1. Create a new test file in the `tests` directory with a descriptive name (e.g., `my-feature-test.js`).
-2. Import the necessary modules and the code you want to test.
-3. Write test functions that use `assert` to verify expected behavior.
-4. Run your test with `node tests/my-feature-test.js`.
+1. Create `Src/Core/tests/my-feature.test.js`.
+2. Import `test` from `node:test` and `assert` from `node:assert/strict`.
+3. Use plain objects as fakes for Discord members, messages and interactions.
+   Tests must not need a token or the network.
 
 ### Test Example
 
-Here's a simple test that verifies command definitions:
-
 ```javascript
-const assert = require('assert');
-const commands = require('./commands');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { parseCommand } = require('../events/messageCreate');
 
-function testCommandDefinitions() {
-  // Test that all command categories exist
-  assert(commands.member, 'Member commands should exist');
-  assert(commands.contributor, 'Contributor commands should exist');
-  assert(commands.maintainer, 'Maintainer commands should exist');
-  assert(commands['slash-commands'], 'Slash commands should exist');
-
-  // Test that each command has the required properties
-  const allCommands = [
-    ...commands.member,
-    ...commands.contributor,
-    ...commands.maintainer,
-    ...commands['slash-commands'],
-  ];
-
-  allCommands.forEach((cmd) => {
-    assert(cmd.name, `Command should have a name: ${JSON.stringify(cmd)}`);
-    assert(cmd.description, `Command ${cmd.name} should have a description`);
-    assert(cmd.syntax, `Command ${cmd.name} should have syntax`);
-    assert(cmd.usage, `Command ${cmd.name} should have usage example`);
-    assert(cmd.emoji, `Command ${cmd.name} should have an emoji`);
+test('parseCommand splits the command name and arguments', () => {
+  assert.deepEqual(parseCommand('sudo meme cats', 'sudo'), {
+    commandName: 'meme',
+    args: ['cats'],
   });
-
-  console.log('✓ All command definitions are valid');
-}
-
-// Run the test
-testCommandDefinitions();
+});
 ```
 
 ## Additional Development Information
 
 ### Project Structure
 
-- `index.js`: Main script for the bot's functionality
-- `.config.json`: Template configuration file that can be renamed and used as a starting point
-- `config.json`: Configuration file for sensitive credentials (gitignored)
-- `config-global.js`: Exports configuration values throughout the application
-- `commands.js`: Definitions for all commands available in the bot
-- `tokentest.js`: Script to validate token configuration
-- `api.js`: API calls to fetch data from external sources
-- `Src/`: Contains all command implementations
-  - `Src/Slash-Commands/`: Contains all slash command implementations
-  - `Src/Member/`: Contains member-level commands
-  - `Src/Contributor/`: Contains contributor-level commands
-  - `Src/Maintainer/`: Contains maintainer-level commands
+See the _Project Structure_ section of the [README](README.md).
 
 ### Command Structure
 
@@ -152,7 +103,7 @@ testCommandDefinitions();
 Slash commands should be structured as follows:
 
 ```javascript
-const { SlashCommandBuilder } = require('@discordjs/builders');
+const { SlashCommandBuilder } = require('discord.js');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -187,11 +138,10 @@ module.exports = {
    - Contributor commands: `Src/Contributor/`
    - Maintainer commands: `Src/Maintainer/`
 
-2. Add the command definition to `commands.js` in the appropriate section.
+2. Implement the command following the structure outlined above.
 
-3. Implement the command following the structure outlined above.
-
-4. Restart the bot to load the new command.
+3. Run `npm test` and `npm run check`, then `npm run deploy` (or restart the
+   bot) to register a new or changed slash command.
 
 ### Debugging
 

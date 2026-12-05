@@ -13,23 +13,21 @@ This module implements a "Guess the Mascot" event for Discord servers, where use
 
 ## Setup
 
-1. Install the required package:
+1. Install dependencies with `npm install` (includes `botanic-zoo-api`).
 
-   ```
-   npm install botanic-zoo-api
-   ```
+2. Configure the event in `.env` (or the host's environment variables):
 
-2. Configure the event by editing the `Event/event.json` file:
-
-   ```json
-   {
-     "UbuconAsia2025": "YOUR_LOGGING_CHANNEL_ID",
-     "Channel_id": "YOUR_MONITORED_CHANNEL_ID"
-   }
+   ```dotenv
+   UBUCON_GUESS_ENABLED=true
+   UBUCON_GUESS_CHANNEL_ID=YOUR_MONITORED_CHANNEL_ID
+   UBUCON_LOG_CHANNEL_ID=YOUR_LOGGING_CHANNEL_ID
+   UBUCON_MASCOT=red panda
+   UBUCON_WEBSITE=https://2025.ubucon.asia/
    ```
 
-   - `UbuconAsia2025`: The channel ID where valid messages will be logged
-   - `Channel_id`: The channel ID that will be monitored for mascot guesses
+   - `UBUCON_GUESS_CHANNEL_ID`: the channel monitored for mascot guesses
+   - `UBUCON_LOG_CHANNEL_ID`: the channel where guesses are logged
+   - `UBUCON_MASCOT`: the correct answer
 
 3. The event will be automatically loaded when the bot starts.
 

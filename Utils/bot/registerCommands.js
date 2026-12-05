@@ -1,52 +1,59 @@
 /**
  * GNOME Nepal Discord Bot - Command Registration
  * =============================================
- * This file handles registering slash commands with Discord's API.
+ * Registers slash commands with Discord for each guild in GUILD_ID.
+ * Guild commands update instantly, which suits a single community server.
  */
-
 const { REST, Routes } = require('discord.js');
+const { guildIds } = require('./config-global');
+
+/** Serialize every slash command into the payload Discord expects. */
+const commandPayload = (slashCommands) =>
+  [...slashCommands.values()].map((cmd) =>
+    typeof cmd.data.toJSON === 'function' ? cmd.data.toJSON() : cmd.data,
+  );
 
 /**
- * Register slash commands with Discord's API
- * @param {string} token - Bot token
- * @param {string} clientId - Client ID
- * @param {string} guildId - Guild ID (comma-separated list)
- * @param {Collection} slashCommands - Collection of slash commands
- * @param {Function} addRegisteredGuild - Function to add a registered guild to the list
- * @returns {Promise<void>}
+ * Register slash commands in every configured guild.
+ * @param {object} options
+ * @param {string} options.token - bot token
+ * @param {string} options.clientId - application ID
+ * @param {string} options.guildId - one guild ID or a comma separated list
+ * @param {Collection} options.slashCommands - loaded slash commands
+ * @param {REST} [options.rest] - REST client (injectable for tests)
+ * @returns {Promise<Array<{id: string, status: string}>>}
  */
-async function registerCommands(
+async function registerCommands({
   token,
   clientId,
   guildId,
   slashCommands,
-  addRegisteredGuild,
-) {
-  const rest = new REST({ version: '10' }).setToken(token);
-  const commands = slashCommands.map((cmd) => cmd.data.toJSON());
-
-  const guildIds = guildId ? guildId.split(',').map((id) => id.trim()) : [];
-  if (guildIds.length === 0) {
-    console.warn('[WARN] No GUILD_ID specified, skipping command registration');
-    return;
+  rest = new REST({ version: '10' }).setToken(token),
+}) {
+  const results = [];
+  const ids = guildIds(guildId);
+  if (!clientId || ids.length === 0) {
+    console.warn(
+      '[WARN] CLIENT_ID or GUILD_ID is not set, skipping slash command registration',
+    );
+    return results;
   }
 
-  for (const guildId of guildIds) {
+  const body = commandPayload(slashCommands);
+  for (const id of ids) {
     try {
-      await rest.put(Routes.applicationGuildCommands(clientId, guildId), {
-        body: commands,
-      });
-      addRegisteredGuild(guildId, '✓');
-      console.log(`[OK] Registered commands for guild ${guildId}`);
+      await rest.put(Routes.applicationGuildCommands(clientId, id), { body });
+      results.push({ id, status: '✓' });
+      console.log(`[OK] Registered ${body.length} commands for guild ${id}`);
     } catch (error) {
-      let errorMsg = `Failed to register commands in guild ${guildId}:`;
-      if (error.code === 50001) errorMsg += ' Missing Access';
-      else errorMsg += ` ${error.message}`;
-      console.error(`[FAIL] ${errorMsg}`);
-      addRegisteredGuild(guildId, '✗');
+      const reason = error.code === 50001 ? 'Missing Access' : error.message;
+      console.error(
+        `[FAIL] Could not register commands in guild ${id}: ${reason}`,
+      );
+      results.push({ id, status: '✗' });
     }
   }
-  console.log('--- Slash Command Registration Finished ---');
+  return results;
 }
 
-module.exports = { registerCommands };
+module.exports = { registerCommands, commandPayload };

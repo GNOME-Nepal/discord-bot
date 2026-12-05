@@ -1,0 +1,11 @@
+node_modules
+npm-debug.log
+.git
+.github
+.idea
+.vscode
+.env
+.env.*
+!.env.example
+restart-info.json
+data

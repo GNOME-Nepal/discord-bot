@@ -4,29 +4,30 @@
   "description": "A discord bot made specifically for the GNOME Nepal Discord server",
   "main": "index.js",
   "scripts": {
-    "test": "node Src/Core/tests/commandtest.js",
-    "dev": "nodemon index.js",
     "start": "node index.js",
+    "dev": "nodemon index.js",
+    "deploy": "node scripts/deploy-commands.js",
+    "check": "node scripts/check.js",
+    "test": "node --test 'Src/Core/tests/*.test.js'",
     "ttest": "node Src/Core/tests/tokentest.js",
-    "wtest": "node Src/Core/tests/welcometest.js"
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
-    "@discordjs/builders": "^1.10.1",
-    "@discordjs/rest": "^2.4.3",
-    "axios": "^1.8.4",
+    "axios": "^1.22.0",
     "botanic-zoo-api": "^0.1.7",
-    "chalk": "^5.4.1",
     "cli-table3": "^0.6.5",
-    "discord-api-types": "^0.37.119",
-    "discord.js": "^14.18.0",
-    "dotenv": "^16.4.7",
-    "node-fetch": "^3.3.2",
-    "prettier": "^3.5.3"
+    "discord.js": "^14.28.1",
+    "dotenv": "^18.0.10"
   },
   "devDependencies": {
-    "nodemon": "^3.1.9"
+    "nodemon": "^3.1.14",
+    "prettier": "^3.10.2"
   },
-  "keywords": []
+  "keywords": [],
+  "engines": {
+    "node": ">=22"
+  }
 }
