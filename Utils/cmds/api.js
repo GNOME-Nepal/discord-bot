@@ -4,7 +4,7 @@ const { GITHUB_TOKEN } = require('../../Utils/bot/config-global.js');
 const githubAPI = axios.create({
   baseURL: 'https://api.github.com',
   headers: {
-    Authorization: `Bearer ${GITHUB_TOKEN}`,
+    ...(GITHUB_TOKEN && { Authorization: `Bearer ${GITHUB_TOKEN}` }),
     'User-Agent': 'Discord-Bot',
   },
 });
