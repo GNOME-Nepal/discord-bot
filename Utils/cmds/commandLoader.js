@@ -1,197 +1,135 @@
 /**
  * GNOME Nepal Discord Bot - Command Loader
  * ========================================
- * This file handles loading commands from the file system.
+ * Loads every command module under `Src/`.
+ *
+ * - A module that exports `data` (a SlashCommandBuilder) is a slash command,
+ *   wherever it lives.
+ * - A module that exports `name` and `execute(message, args)` is a prefix
+ *   command. Its folder decides the prefix and the role needed to run it.
  */
-
-const fs = require('fs').promises;
+const fs = require('fs');
 const path = require('path');
 const { Collection } = require('discord.js');
 
+const SRC_DIR = path.join(__dirname, '..', '..', 'Src');
+
+// Folders scanned for commands, in load order.
+const COMMAND_DIRS = ['Slash-Commands', 'Member', 'Contributor', 'Maintainer'];
+
+/** Prefix commands: folder → prefix and the config key of the role it needs. */
+const PREFIX_GROUPS = [
+  {
+    dir: 'Member',
+    prefix: 'sudo',
+    roleKey: 'MEMBER_ROLE_ID',
+    roleName: 'Member',
+  },
+  {
+    dir: 'Contributor',
+    prefix: '$sudo',
+    roleKey: 'CONTRIBUTOR_ROLE_ID',
+    roleName: 'Contributor',
+  },
+  {
+    dir: 'Maintainer',
+    prefix: '$packman',
+    roleKey: 'MAINTAINER_ROLE_ID',
+    roleName: 'Maintainer',
+  },
+];
+
 /**
- * Load commands from the file system
- * @returns {Promise<Object>} Object containing command collections
+ * Load all commands.
+ * @param {object} [options]
+ * @param {object} [options.config] - configuration with the role IDs
+ * @param {string} [options.srcDir] - folder that holds the command folders
  */
-async function loadCommands() {
-  console.log('--- Starting Command Loading ---');
-
+function loadCommands({
+  config = require('../bot/config-global'),
+  srcDir = SRC_DIR,
+} = {}) {
   const slashCommands = new Collection();
-  const memberCommands = new Collection();
-  const contributorCommands = new Collection();
-  const maintainerCommands = new Collection();
+  const prefixGroups = PREFIX_GROUPS.map((group) => ({
+    ...group,
+    roleId: config[group.roleKey] || '',
+    commands: new Collection(),
+  }));
   const allCommands = [];
+  const errors = [];
 
-  const srcPath = path.join(__dirname, '..', '..');
-  try {
-    const mainFiles = await fs.readdir(srcPath);
-    for (const file of mainFiles) {
-      const filePath = path.join(srcPath, file);
-      const stat = await fs.stat(filePath);
-      if (stat.isFile() && file.endsWith('.js')) {
-        try {
-          const command = require(filePath);
-          if (command.data) {
-            slashCommands.set(command.data.name, command);
-            allCommands.push({
-              name: command.data.name,
-              type: 'Slash',
-              role: 'Everyone',
-              description: command.data.description || 'No description',
-              status: '✓',
-            });
-          } else {
-            console.log(
-              `[WARN] Skipping ${file} in Src: only slash commands allowed here`,
-            );
-            allCommands.push({
-              name: file,
-              type: 'Unknown',
-              role: 'N/A',
-              description: 'Load Failed: Not a slash command',
-              status: '✗',
-            });
-          }
-        } catch (err) {
-          console.log(
-            `[FAIL] Failed to load ${file} from main Src: ${err.message}`,
-          );
-          allCommands.push({
-            name: file,
-            type: 'Unknown',
-            role: 'N/A',
-            description: `Load Failed: ${err.message}`,
-            status: '✗',
-          });
-        }
-      }
-    }
-  } catch (err) {
-    console.log(`[INFO] Failed to read main Src directory: ${err.message}`);
-  }
+  const record = (entry) => allCommands.push(entry);
 
-  const prefixCommandMappings = [
-    {
-      prefix: 'sudo',
-      roleId:
-        process.env.MEMBER_ROLE_ID ||
-        require('../bot/config-global').MEMBER_ROLE_ID,
-      collection: memberCommands,
-      dir: 'Member',
-      roleName: 'Member',
-    },
-    {
-      prefix: '$sudo',
-      roleId:
-        process.env.CONTRIBUTOR_ROLE_ID ||
-        require('../bot/config-global').CONTRIBUTOR_ROLE_ID,
-      collection: contributorCommands,
-      dir: 'Contributor',
-      roleName: 'Contributor',
-    },
-    {
-      prefix: '$packman',
-      roleId:
-        process.env.MAINTAINER_ROLE_ID ||
-        require('../bot/config-global').MAINTAINER_ROLE_ID,
-      collection: maintainerCommands,
-      dir: 'Maintainer',
-      roleName: 'Maintainer',
-    },
-  ];
+  for (const dir of COMMAND_DIRS) {
+    const dirPath = path.join(srcDir, dir);
+    if (!fs.existsSync(dirPath)) continue;
 
-  const categories = ['Member', 'Contributor', 'Maintainer', 'Slash-Commands'];
-  for (const category of categories) {
-    const categoryPath = path.join(__dirname, '..', '..', category);
-    let files;
-    try {
-      files = await fs.readdir(categoryPath);
-      console.log(
-        `Found ${files.length} files in ${categoryPath} (Category: ${category})`,
-      );
-    } catch (err) {
-      if (err.code === 'ENOENT') {
-        console.log(`[INFO] Directory ${categoryPath} not found, creating it`);
-        await fs.mkdir(categoryPath, { recursive: true });
-      } else {
-        console.log(`[INFO] Skipping ${category} directory: ${err.message}`);
-      }
-      continue;
-    }
-
-    for (const file of files) {
+    for (const file of fs.readdirSync(dirPath).sort()) {
       if (!file.endsWith('.js')) continue;
-      const filePath = path.join(categoryPath, file);
+      const filePath = path.join(dirPath, file);
+      let command;
       try {
-        delete require.cache[require.resolve(filePath)];
-        const command = require(filePath);
-
-        if (command.data) {
-          slashCommands.set(command.data.name, command);
-          allCommands.push({
-            name: command.data.name,
-            type: 'Slash',
-            role: 'Everyone',
-            description: command.data.description || 'No description',
-            status: '✓',
-          });
-        } else if (command.name) {
-          const mapping = prefixCommandMappings.find((m) => m.dir === category);
-          if (mapping) {
-            mapping.collection.set(command.name, command);
-            allCommands.push({
-              name: command.name,
-              type: 'Prefix',
-              role: mapping.roleName,
-              description: command.description || 'No description',
-              status: mapping.roleId ? '✓' : '✗ (No Role ID)',
-            });
-          } else {
-            console.log(
-              `[WARN] Skipping ${file} in ${category}: not a role-based command directory`,
-            );
-            allCommands.push({
-              name: file,
-              type: 'Unknown',
-              role: 'N/A',
-              description: 'Load Failed: Invalid directory',
-              status: '✗',
-            });
-          }
-        } else {
-          console.log(
-            `[WARN] Skipping ${file} in ${category}: missing required properties`,
-          );
-          allCommands.push({
-            name: file,
-            type: 'Unknown',
-            role: 'N/A',
-            description: 'Load Failed',
-            status: '✗',
-          });
-        }
-      } catch (err) {
-        console.log(
-          `[FAIL] Failed to load ${file} in ${category}: ${err.message}`,
-        );
-        allCommands.push({
+        command = require(filePath);
+      } catch (error) {
+        errors.push({ file: `${dir}/${file}`, message: error.message });
+        record({
           name: file,
           type: 'Unknown',
           role: 'N/A',
-          description: `Load Failed: ${err.message}`,
+          description: `Load failed: ${error.message}`,
           status: '✗',
         });
+        continue;
       }
+
+      if (command.data && typeof command.execute === 'function') {
+        const name = command.data.name;
+        if (slashCommands.has(name)) {
+          errors.push({
+            file: `${dir}/${file}`,
+            message: `duplicate slash command /${name}`,
+          });
+          continue;
+        }
+        slashCommands.set(name, command);
+        record({
+          name,
+          type: 'Slash',
+          role: 'Everyone',
+          description: command.data.description || 'No description',
+          status: '✓',
+        });
+        continue;
+      }
+
+      const group = prefixGroups.find((g) => g.dir === dir);
+      if (group && command.name && typeof command.execute === 'function') {
+        group.commands.set(command.name, command);
+        record({
+          name: command.name,
+          type: 'Prefix',
+          role: group.roleName,
+          description: command.description || 'No description',
+          status: group.roleId ? '✓' : '✗ (No Role ID)',
+        });
+        continue;
+      }
+
+      errors.push({
+        file: `${dir}/${file}`,
+        message: 'not a slash command or prefix command',
+      });
+      record({
+        name: file,
+        type: 'Unknown',
+        role: 'N/A',
+        description: 'Load failed: missing data/name or execute',
+        status: '✗',
+      });
     }
   }
-  console.log('--- Command Loading Finished ---');
 
-  return {
-    slashCommands,
-    memberCommands,
-    contributorCommands,
-    maintainerCommands,
-    allCommands,
-  };
+  return { slashCommands, prefixGroups, allCommands, errors };
 }
 
-module.exports = { loadCommands };
+module.exports = { loadCommands, COMMAND_DIRS, PREFIX_GROUPS, SRC_DIR };

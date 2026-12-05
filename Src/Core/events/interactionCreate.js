@@ -1,16 +1,37 @@
 /**
- * GNOME Nepal Discord Bot - Interaction Create Event Handler
- * =========================================================
- * This file handles all interaction events, including slash commands.
+ * GNOME Nepal Discord Bot - Interaction Handler
+ * =============================================
+ * Runs slash commands and their autocomplete handlers. Buttons and modals that
+ * belong to a running command (report, purge, social, ...) are handled by that
+ * command's own collector, so they are ignored here.
  */
+const { MessageFlags } = require('discord.js');
+
+const ERROR_REPLY = {
+  content: 'There was an error while executing this command!',
+  flags: MessageFlags.Ephemeral,
+};
 
 /**
- * Handle interaction create events
- * @param {Object} interaction - The interaction object
- * @param {Collection} slashCommands - Collection of slash commands
+ * @param {import('discord.js').Interaction} interaction
+ * @param {import('discord.js').Collection} slashCommands
  */
 async function handleInteraction(interaction, slashCommands) {
-  if (!interaction.isCommand()) return;
+  if (interaction.isAutocomplete()) {
+    const command = slashCommands.get(interaction.commandName);
+    if (typeof command?.autocomplete !== 'function') return;
+    try {
+      await command.autocomplete(interaction);
+    } catch (error) {
+      console.error(
+        `[ERROR] Autocomplete /${interaction.commandName}: ${error.message}`,
+      );
+      await interaction.respond([]).catch(() => {});
+    }
+    return;
+  }
+
+  if (!interaction.isChatInputCommand()) return;
 
   const command = slashCommands.get(interaction.commandName);
   if (!command) return;
@@ -21,14 +42,10 @@ async function handleInteraction(interaction, slashCommands) {
     console.error(
       `[ERROR] Slash command /${interaction.commandName}: ${error.message}`,
     );
-    const replyContent = {
-      content: 'There was an error while executing this command!',
-      flags: 64,
-    };
     if (interaction.deferred || interaction.replied) {
-      await interaction.followUp(replyContent).catch(() => {});
+      await interaction.followUp(ERROR_REPLY).catch(() => {});
     } else {
-      await interaction.reply(replyContent).catch(() => {});
+      await interaction.reply(ERROR_REPLY).catch(() => {});
     }
   }
 }
