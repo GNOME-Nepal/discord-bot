@@ -16,4 +16,9 @@ RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --chown=node:node . .
 
+# JSON data (cases, suggestions, tickets, GitHub links, feed state).
+# Mount a persistent volume here, e.g. a CapRover persistent directory.
+RUN mkdir -p /app/data
+ENV DATA_DIR=/app/data
+
 CMD ["node", "index.js"]
