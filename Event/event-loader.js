@@ -71,6 +71,36 @@ function loadWelcomeSystem(client) {
 }
 
 /**
+ * Run one system's init function, logging instead of crashing on errors.
+ * @param {string} name - shown in the logs
+ * @param {Function} init - returns false when the system is disabled
+ */
+async function loadSystem(name, init) {
+  try {
+    const enabled = await init();
+    if (enabled !== false) console.log(`[INFO] Loaded ${name}`);
+  } catch (error) {
+    console.error(`[ERROR] Failed to load ${name}:`, error.message);
+  }
+}
+
+/** Welcome message in the gateway channel. */
+function loadGatewayWelcome(client) {
+  const config = require('../Utils/bot/config-global');
+  const {
+    initGatewayWelcome,
+  } = require('../Src/System-Admin/gateway-welcome.js');
+  return initGatewayWelcome(client, {
+    channelId: config.WELCOME_CHANNEL_ID,
+    channels: {
+      introductions: config.INTRODUCTIONS_CHANNEL_ID,
+      commands: config.COMMANDS_CHANNEL_ID,
+      rules: config.RULES_CHANNEL_ID,
+    },
+  });
+}
+
+/**
  * Loads all custom event handlers
  * @param {Client} client - The Discord client
  */
@@ -79,6 +109,7 @@ async function loadEventHandlers(client) {
 
   await loadAnimalKeywordSystem(client);
   loadWelcomeSystem(client);
+  await loadSystem('Gateway Welcome', () => loadGatewayWelcome(client));
 
   console.log('[INFO] Custom event handlers loaded');
 }
