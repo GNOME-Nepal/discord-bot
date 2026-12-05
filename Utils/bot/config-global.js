@@ -18,6 +18,10 @@ module.exports = {
   MEMBER_ROLE_ID: config.MEMBER_ROLE_ID || '',
   CONTRIBUTOR_ROLE_ID: config.CONTRIBUTOR_ROLE_ID || '',
   MAINTAINER_ROLE_ID: config.MAINTAINER_ROLE_ID || '',
+  RULES_CHANNEL_ID: config.RULES_CHANNEL_ID || '',
+  ANNOUNCEMENTS_CHANNEL_ID: config.ANNOUNCEMENTS_CHANNEL_ID || '',
+  INTRODUCTIONS_CHANNEL_ID: config.INTRODUCTIONS_CHANNEL_ID || '',
+  GENERAL_CHANNEL_ID: config.GENERAL_CHANNEL_ID || '',
   CONTRIBUTORS_URL:
     'https://raw.githubusercontent.com/GNOME-Nepal/contributors/main/contributors.json',
 };

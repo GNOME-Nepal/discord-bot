@@ -45,6 +45,32 @@ async function loadAnimalKeywordSystem(client) {
 }
 
 /**
+ * Registers the welcome DM sent to new members
+ * @param {Client} client - The Discord client
+ */
+function loadWelcomeSystem(client) {
+  try {
+    const {
+      RULES_CHANNEL_ID,
+      ANNOUNCEMENTS_CHANNEL_ID,
+      INTRODUCTIONS_CHANNEL_ID,
+      GENERAL_CHANNEL_ID,
+    } = require('../Utils/bot/config-global');
+    const { initWelcome } = require('../Src/System-Admin/welcome.js');
+
+    initWelcome(client, {
+      rules: RULES_CHANNEL_ID,
+      announcements: ANNOUNCEMENTS_CHANNEL_ID,
+      introductions: INTRODUCTIONS_CHANNEL_ID,
+      general: GENERAL_CHANNEL_ID,
+    });
+    console.log('[INFO] Successfully loaded Welcome DM System');
+  } catch (error) {
+    console.error('[ERROR] Failed to load Welcome DM System:', error.message);
+  }
+}
+
+/**
  * Loads all custom event handlers
  * @param {Client} client - The Discord client
  */
@@ -52,6 +78,7 @@ async function loadEventHandlers(client) {
   console.log('[INFO] Loading custom event handlers...');
 
   await loadAnimalKeywordSystem(client);
+  loadWelcomeSystem(client);
 
   console.log('[INFO] Custom event handlers loaded');
 }
