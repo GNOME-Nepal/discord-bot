@@ -1,9 +1,14 @@
 /**
  * GNOME Nepal Discord Bot - Interaction Handler
  * =============================================
- * Runs slash commands and their autocomplete handlers. Buttons and modals that
- * belong to a running command (report, purge, social, ...) are handled by that
- * command's own collector, so they are ignored here.
+ * Runs slash commands, their autocomplete handlers and persistent components.
+ *
+ * Persistent buttons and modals (suggestion votes, ticket close, ...) use a
+ * custom ID of the form "<prefix>:<rest>". A command that exports
+ * `componentPrefix` and `handleComponent(interaction)` receives every
+ * component whose ID starts with "<componentPrefix>:", even after a restart.
+ * Other components (report, purge, social, ...) belong to a running command's
+ * own collector and are ignored here.
  */
 const { MessageFlags } = require('discord.js');
 
@@ -27,6 +32,27 @@ async function handleInteraction(interaction, slashCommands) {
         `[ERROR] Autocomplete /${interaction.commandName}: ${error.message}`,
       );
       await interaction.respond([]).catch(() => {});
+    }
+    return;
+  }
+
+  if (interaction.isMessageComponent() || interaction.isModalSubmit()) {
+    const prefix = interaction.customId.split(':')[0];
+    const owner = [...slashCommands.values()].find(
+      (cmd) => cmd.componentPrefix && cmd.componentPrefix === prefix,
+    );
+    if (!owner || !interaction.customId.includes(':')) return;
+    try {
+      await owner.handleComponent(interaction);
+    } catch (error) {
+      console.error(
+        `[ERROR] Component ${interaction.customId}: ${error.message}`,
+      );
+      if (interaction.deferred || interaction.replied) {
+        await interaction.followUp(ERROR_REPLY).catch(() => {});
+      } else {
+        await interaction.reply(ERROR_REPLY).catch(() => {});
+      }
     }
     return;
   }

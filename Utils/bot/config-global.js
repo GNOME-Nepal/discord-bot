@@ -44,6 +44,17 @@ const SETTINGS = {
   UBUCON_LOG_CHANNEL_ID: { legacy: ['UbuconAsia2025'], file: 'event' },
   UBUCON_MASCOT: { legacy: ['Mascot'], file: 'event' },
   UBUCON_WEBSITE: { legacy: ['Web'], file: 'event' },
+  // Community features (all optional; a feature is off while its key is unset)
+  DATA_DIR: { legacy: [] },
+  WELCOME_CHANNEL_ID: { legacy: [] },
+  COMMANDS_CHANNEL_ID: { legacy: [] },
+  SUGGESTIONS_CHANNEL_ID: { legacy: [] },
+  TICKET_CHANNEL_ID: { legacy: [] },
+  EVENT_TIMEZONE_OFFSET: { legacy: [] },
+  GITHUB_ORG: { legacy: [] },
+  GITHUB_FEED_CHANNEL_ID: { legacy: [] },
+  GITHUB_FEED_INTERVAL_MINUTES: { legacy: [] },
+  GITHUB_FEED_LABEL: { legacy: [] },
 };
 
 const KEYS = Object.keys(SETTINGS);
@@ -106,6 +117,14 @@ const loadConfig = ({ env = process.env, root = ROOT } = {}) => {
     config.REGISTER_COMMANDS_ON_START,
   );
   config.UBUCON_GUESS_ENABLED = isTrue(config.UBUCON_GUESS_ENABLED);
+  config.DATA_DIR = path.resolve(root, config.DATA_DIR || 'data');
+  config.EVENT_TIMEZONE_OFFSET = config.EVENT_TIMEZONE_OFFSET || '+05:45';
+  config.GITHUB_ORG = config.GITHUB_ORG || 'GNOME-Nepal';
+  config.GITHUB_FEED_INTERVAL_MINUTES = Math.max(
+    5,
+    Number(config.GITHUB_FEED_INTERVAL_MINUTES) || 15,
+  );
+  config.GITHUB_FEED_LABEL = config.GITHUB_FEED_LABEL || 'good first issue';
   config.CONTRIBUTORS_URL =
     'https://raw.githubusercontent.com/GNOME-Nepal/contributors/main/contributors.json';
 

@@ -15,7 +15,14 @@ const { Collection } = require('discord.js');
 const SRC_DIR = path.join(__dirname, '..', '..', 'Src');
 
 // Folders scanned for commands, in load order.
-const COMMAND_DIRS = ['Slash-Commands', 'Member', 'Contributor', 'Maintainer'];
+const COMMAND_DIRS = [
+  'Slash-Commands',
+  'Moderation',
+  'Community',
+  'Member',
+  'Contributor',
+  'Maintainer',
+];
 
 /** Prefix commands: folder → prefix and the config key of the role it needs. */
 const PREFIX_GROUPS = [

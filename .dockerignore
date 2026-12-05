@@ -8,3 +8,4 @@ npm-debug.log
 .env.*
 !.env.example
 restart-info.json
+data
