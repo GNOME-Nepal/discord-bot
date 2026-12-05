@@ -84,3 +84,19 @@ test('registerCommands skips registration without a guild', async () => {
   });
   assert.deepEqual(results, []);
 });
+
+test('/help lists every slash command and separates staff commands', () => {
+  const { slashCommands } = loadCommands({ config });
+  const { helpSections } = slashCommands.get('help');
+  const { everyone, staff } = helpSections(slashCommands);
+  assert.equal(everyone.length + staff.length, slashCommands.size);
+  assert.ok(staff.some((line) => line.includes('/ban')));
+  assert.ok(everyone.some((line) => line.includes('/ticket open|close')));
+  assert.ok(
+    staff.join('\n').length <= 1024,
+    'staff field must fit an embed field',
+  );
+  assert.ok(
+    ![...everyone, ...staff].some((line) => line.includes('undefined')),
+  );
+});
